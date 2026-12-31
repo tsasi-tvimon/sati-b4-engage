@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Range Lab | SATI × SATY</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS (Modern Minimal, Clean UI, Interactive Learning Dashboard)
+       ========================================================================== */
+    :root {
+      --bg-page: #FFF9FC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F9FAFB;
+      --primary: #DB2777;
+      --primary-hover: #BE185D;
+      --primary-light: #FCE7F3;
+      --primary-border: #F3D5E5;
+      --lavender: #7C3AED;
+      --lavender-light: #F3E8FF;
+      --border: #E5E7EB;
+      --text-main: #1F2937;
+      --text-sub: #4B5563;
+      --text-muted: #6B7280;
+
+      /* Correct (Green) */
+      --correct-bg: #ECFDF5;
+      --correct-border: #10B981;
+      --correct-text: #047857;
+
+      /* Wrong (Red) */
+      --wrong-bg: #FEF2F2;
+      --wrong-border: #EF4444;
+      --wrong-text: #B91C1C;
+
+      /* Hint / Incomplete (Amber) */
+      --hint-bg: #FFFBEB;
+      --hint-border: #FDE68A;
+      --hint-text: #92400E;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(31, 41, 55, 0.06);
+      --shadow-md: 0 4px 16px rgba(31, 41, 55, 0.06);
+      --font-sans: "Sarabun", "Sukhumvit Set", "Thonburi", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      font-size: 16px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. ANIMATIONS
+       ========================================================================== */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes correctPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.03); }
+      75% { transform: scale(0.99); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes ringPulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      100% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes ringPulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      100% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
+    @keyframes autoAdvanceProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    .anim-correct {
+      animation: correctPop 0.36s ease, ringPulseGreen 0.55s ease-out;
+    }
+
+    .anim-wrong {
+      animation: wrongShake 0.36s ease, ringPulseRed 0.45s ease-out;
+    }
+
+    /* ==========================================================================
+       3. APP SHELL & TOP HEADER
+       ========================================================================== */
+    .app-shell {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    .top-header {
+      background: var(--bg-card);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 8px;
+      z-index: 35;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 240px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .progress-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 150px;
+      max-width: 280px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--primary-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .header-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 36px;
+      min-width: 36px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* Mission Status Pills (1-7) */
+    .mission-pills-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mission-pills-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .mission-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-height: 28px;
+      transition: all 0.15s ease;
+    }
+
+    .mission-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mission-pill.passed {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .mission-pill.incomplete {
+      background: var(--hint-bg);
+      border: 1.5px dashed #F59E0B;
+      color: #B45309;
+    }
+
+    .mission-pill.current {
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light);
+    }
+
+    /* ==========================================================================
+       4. MAIN STAGE CARD & COMMON UI ELEMENTS
+       ========================================================================== */
+    .stage-card {
+      background: var(--bg-card);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .mission-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .mission-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .mission-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--primary-border);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-height: 34px;
+      transition: background 0.15s ease;
+    }
+
+    .hint-chip-btn:hover {
+      background: #FBCFE8;
+    }
+
+    .prompt-box {
+      background: var(--bg-page);
+      border: 1px solid var(--primary-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .hint-panel {
+      display: none;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      color: var(--hint-text);
+    }
+
+    .hint-panel.show {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .status-banner {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .status-banner.show {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .status-banner.success {
+      background: var(--correct-bg);
+      border: 1px solid var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .status-banner.error {
+      background: var(--wrong-bg);
+      border: 1px solid var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .reveal-skip-box {
+      background: var(--wrong-bg);
+      border: 1px dashed var(--wrong-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .reveal-skip-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--wrong-text);
+    }
+
+    /* Auto-Advance 2s Bar */
+    .auto-advance-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--correct-bg);
+      border: 1px solid var(--correct-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .auto-advance-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--correct-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .auto-advance-track {
+      width: 100%;
+      height: 5px;
+      background: #D1FAE5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .auto-advance-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--correct-border);
+      border-radius: 999px;
+      animation: autoAdvanceProgress 2s linear forwards;
+    }
+
+    /* ==========================================================================
+       5. BUTTONS & PERSISTENT BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 44px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border: 1px solid var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-page);
+    }
+
+    .btn-soft {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #FBCFE8;
+    }
+
+    .btn-reveal {
+      background: #EF4444;
+      border: 1px solid #EF4444;
+      color: #FFFFFF;
+    }
+
+    .btn-reveal:hover:not(:disabled) {
+      background: #DC2626;
+      border-color: #DC2626;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: #E5E7EB;
+      border-color: #D1D5DB;
+      color: #6B7280;
+    }
+
+    .bottom-nav {
+      background: var(--bg-card);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      bottom: 10px;
+      z-index: 30;
+    }
+
+    .bottom-nav.hidden {
+      display: none;
+    }
+
+    .nav-left { display: flex; justify-content: flex-start; }
+    .nav-center { display: flex; justify-content: center; }
+    .nav-right { display: flex; justify-content: flex-end; }
+
+    /* ==========================================================================
+       6. SCREEN LAYOUTS & INTERACTIVE COMPONENTS
+       ========================================================================== */
+    .hero-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 6px 0;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .hero-sub {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .hero-desc {
+      max-width: 600px;
+      color: var(--text-sub);
+      font-size: 1rem;
+    }
+
+    .hero-svg-box {
+      width: 100%;
+      max-width: 760px;
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-page);
+    }
+
+    .hero-svg-box svg,
+    .viz-panel svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    /* Mission 1 Reveal Cards */
+    .reveal-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      padding: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 156px;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .reveal-card.covered {
+      background: var(--bg-page);
+      border: 1.5px dashed var(--primary);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .reveal-card.covered:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .reveal-card.revealed {
+      border-color: var(--primary-border);
+      background: var(--bg-card);
+      cursor: default;
+    }
+
+    .day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .day-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .day-count {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .bike-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .bike-icon-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mission 2 Bars */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-card {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.2s ease, opacity 0.25s ease, background 0.2s ease;
+    }
+
+    .bar-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-page);
+    }
+
+    .bar-card.correct {
+      border: 2px solid var(--correct-border);
+      background: var(--correct-bg);
+      color: var(--correct-text);
+    }
+
+    .bar-card.wrong {
+      border: 2px solid var(--wrong-border);
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+    }
+
+    .bar-card.dimmed {
+      opacity: 0.36;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 15px;
+      background: #F3F4F6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: #9CA3AF;
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.2s ease;
+    }
+
+    .bar-card.correct .bar-fill { background: var(--correct-border); }
+    .bar-card.wrong .bar-fill { background: var(--wrong-border); }
+
+    .badge-correct {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--correct-border);
+      color: #FFFFFF;
+    }
+
+    .badge-wrong {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--wrong-border);
+      color: #FFFFFF;
+    }
+
+    .summary-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--correct-bg);
+      border: 1px solid var(--correct-border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .summary-pair-item {
+      background: var(--bg-card);
+      border: 1px solid var(--correct-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .viz-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Choice Buttons */
+    .choice-btn {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      padding: 14px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 60px;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-page);
+    }
+
+    .choice-btn.active {
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .choice-btn.correct {
+      border: 2px solid var(--correct-border);
+      background: var(--correct-bg);
+      color: var(--correct-text);
+    }
+
+    .choice-btn.wrong {
+      border: 2px solid var(--wrong-border);
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+    }
+
+    /* Mission 4 Data Chips */
+    .park-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .data-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      min-height: 38px;
+      transition: all 0.15s ease;
+    }
+
+    .data-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .data-chip.correct {
+      background: var(--correct-bg);
+      border: 2px solid var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .data-chip.wrong {
+      background: var(--wrong-bg);
+      border: 2px solid var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    /* Mission 5 Sandbox Cards */
+    .exp-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .exp-card:hover {
+      border-color: var(--primary);
+      background: var(--bg-page);
+    }
+
+    .exp-card.selected {
+      border: 2px solid var(--primary);
+      background: var(--primary-light);
+    }
+
+    .exp-card.done-exp {
+      border-color: var(--correct-border);
+    }
+
+    .exp-title {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .exp-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Summary Screen */
+    .summary-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-list li {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .incomplete-box {
+      background: var(--hint-bg);
+      border: 1.5px dashed #F59E0B;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .incomplete-box-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #92400E;
+    }
+
+    .incomplete-item {
+      background: var(--bg-card);
+      border: 1px solid var(--hint-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .incomplete-item-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 740px) {
+      .app-shell { padding: 10px 10px 20px; }
+      .stage-card { padding: 16px; }
+      .grid-2, .grid-3, .grid-4, .summary-pair { grid-template-columns: 1fr; }
+      .grid-4.compact-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bottom-nav { padding: 10px; gap: 6px; }
+      .bottom-nav .btn { padding: 8px 12px; font-size: 0.86rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-top-row">
+        <div class="header-left">
+          <div class="brand-wrap">
+            <span class="brand-badge">SATI × SATY</span>
+            <span class="brand-title">Range Lab</span>
+          </div>
+          <div class="progress-inline">
+            <span class="progress-text" id="progressText">ความคืบหน้า 0%</span>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="header-tools">
+          <button type="button" class="tool-btn" data-action="restart-all" title="เริ่มกิจกรรมใหม่ทั้งหมด">
+            <span>↻</span>
+            <span>เริ่มใหม่</span>
+          </button>
+          <button type="button" class="tool-btn" id="btnSound" data-action="toggle-sound" aria-pressed="true" title="เปิด/ปิดเสียง">
+            <span id="soundIcon" aria-hidden="true">🔊</span>
+          </button>
+          <button type="button" class="tool-btn" id="btnFullscreen" data-action="toggle-fullscreen" title="เต็มหน้าจอ">
+            <span id="fsText" aria-hidden="true">⛶</span>
+          </button>
+        </div>
+      </div>
+      <div class="mission-pills-bar" id="missionPillsBar" aria-label="สถานะภารกิจที่ 1 ถึง 7"></div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-card" id="stageCard"></main>
+
+    <!-- Persistent Bottom Navigation Bar -->
+    <nav class="bottom-nav hidden" id="bottomNav" aria-label="แถบนำทางภารกิจ">
+      <div class="nav-left">
+        <button type="button" class="btn btn-outline" data-action="nav-back">← ย้อนกลับ</button>
+      </div>
+      <div class="nav-center">
+        <button type="button" class="btn btn-soft" data-action="nav-skip">ข้าม</button>
+      </div>
+      <div class="nav-right">
+        <button type="button" class="btn btn-primary" id="btnNext" data-action="nav-next" disabled>ถัดไป →</button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+         1. SAFE WEB AUDIO API SOUND ENGINE (ALL WRAPPED IN TRY/CATCH)
+         ========================================================================== */
+      const SoundFX = (() => {
+        let ctx = null;
+        let enabled = true;
+
+        function getCtx() {
+          if (!enabled) return null;
+          try {
+            if (!ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) ctx = new AudioCtx();
+            }
+            if (ctx && ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            return ctx;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function playTone(freq, offset, dur, type, vol, endFreq) {
+          try {
+            const c = getCtx();
+            if (!c) return;
+            const t = c.currentTime + (offset || 0);
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            if (typeof endFreq === 'number') {
+              osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+            }
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(vol || 0.08, t + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          } catch (e) {}
+        }
+
+        return {
+          isEnabled: () => enabled,
+          toggle: () => {
+            enabled = !enabled;
+            if (enabled) playTone(520, 0, 0.06, 'sine', 0.06);
+            return enabled;
+          },
+          playClick: () => playTone(460, 0, 0.05, 'sine', 0.05, 380),
+          playPop: () => playTone(380, 0, 0.08, 'sine', 0.08, 660),
+          playSnap: () => playTone(680, 0, 0.06, 'triangle', 0.08, 880),
+          playWhoosh: () => playTone(260, 0, 0.16, 'sine', 0.06, 520),
+          // Clear ascending major arpeggio: C5 -> E5 -> G5 -> C6
+          playCorrect: () => {
+            playTone(523.25, 0.00, 0.12, 'triangle', 0.09);
+            playTone(659.25, 0.08, 0.12, 'triangle', 0.09);
+            playTone(783.99, 0.16, 0.14, 'triangle', 0.09);
+            playTone(1046.50, 0.24, 0.24, 'sine', 0.10);
+          },
+          // Clear descending two-beat low tone: 220Hz -> 150Hz
+          playWrong: () => {
+            try {
+              const c = getCtx();
+              if (!c) return;
+              const buzz = (startF, endF, offset, dur) => {
+                const t = c.currentTime + offset;
+                const osc = c.createOscillator();
+                const filter = c.createBiquadFilter();
+                const gain = c.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(startF, t);
+                osc.frequency.exponentialRampToValueAtTime(endF, t + dur);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(520, t);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(c.destination);
+                osc.start(t);
+                osc.stop(t + dur + 0.02);
+              };
+              buzz(220, 185, 0.00, 0.14);
+              buzz(168, 150, 0.15, 0.22);
+            } catch (e) {}
+          },
+          playComplete: () => {
+            playTone(523.25, 0.00, 0.14, 'triangle', 0.10);
+            playTone(659.25, 0.09, 0.14, 'triangle', 0.10);
+            playTone(783.99, 0.18, 0.16, 'triangle', 0.10);
+            playTone(1046.50, 0.27, 0.30, 'sine', 0.11);
+          }
+        };
+      })();
+
+      /* ==========================================================================
+         2. FLAT / EDITORIAL SVG ILLUSTRATIONS
+         ========================================================================== */
+      function bikeSVG(color, size) {
+        const c = color || '#4B5563';
+        const s = size || 26;
+        return `
+          <svg width="${s}" height="${Math.round(s * 0.68)}" viewBox="0 0 40 27" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="9.5" cy="19" r="6" stroke="${c}" stroke-width="2.2"/>
+            <circle cx="30.5" cy="19" r="6" stroke="${c}" stroke-width="2.2"/>
+            <path d="M9.5 19L18 19L25.5 10.5L15 10.5Z" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M15 10.5L13 6.5M11 6.5H16M25.5 10.5L30.5 19M25.5 10.5L27.5 6H31" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+
+      function bikeInnerSVG(color) {
+        const c = color || '#4B5563';
+        return `
+          <circle cx="9.5" cy="19" r="6" stroke="${c}" stroke-width="2.2" fill="none"/>
+          <circle cx="30.5" cy="19" r="6" stroke="${c}" stroke-width="2.2" fill="none"/>
+          <path d="M9.5 19L18 19L25.5 10.5L15 10.5Z" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+          <path d="M15 10.5L13 6.5M11 6.5H16M25.5 10.5L30.5 19M25.5 10.5L27.5 6H31" stroke="${c}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        `;
+      }
+
+      function heroParkSVG() {
+        return `
+          <svg viewBox="0 0 760 245" xmlns="http://www.w3.org/2000/svg" aria-label="ภาพประกอบสวนสาธารณะและจุดให้เช่าจักรยาน">
+            <rect width="760" height="245" fill="#FFF9FC"/>
+            <path d="M0 182 Q190 138 380 174 T760 162 L760 245 L0 245 Z" fill="#FCE7F3"/>
+            <rect x="0" y="202" width="760" height="43" fill="#F3E8FF" opacity="0.55"/>
+            <line x1="0" y1="224" x2="760" y2="224" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="16 14"/>
+            <g>
+              <rect x="92" y="136" width="8" height="48" rx="4" fill="#9CA3AF"/>
+              <circle cx="96" cy="118" r="28" fill="#F9A8D4"/>
+              <circle cx="78" cy="128" r="18" fill="#FBCFE8"/>
+              <circle cx="114" cy="128" r="18" fill="#FBCFE8"/>
+            </g>
+            <g>
+              <rect x="652" y="130" width="8" height="52" rx="4" fill="#9CA3AF"/>
+              <circle cx="656" cy="112" r="30" fill="#F9A8D4"/>
+              <circle cx="636" cy="124" r="18" fill="#FBCFE8"/>
+            </g>
+            <g transform="translate(215, 74)">
+              <rect x="12" y="34" width="216" height="92" rx="10" fill="#FFFFFF" stroke="#DB2777" stroke-width="2"/>
+              <path d="M2 38 L22 10 L218 10 L238 38 Z" fill="#DB2777"/>
+              <rect x="52" y="16" width="136" height="18" rx="9" fill="#FFFFFF"/>
+              <text x="120" y="29" text-anchor="middle" fill="#DB2777" font-size="11" font-weight="700">BIKE RENTAL STATION</text>
+              <g transform="translate(28, 86) scale(1.15)">${bikeInnerSVG('#DB2777')}</g>
+              <g transform="translate(94, 86) scale(1.15)">${bikeInnerSVG('#6B7280')}</g>
+              <g transform="translate(160, 86) scale(1.15)">${bikeInnerSVG('#DB2777')}</g>
+            </g>
+            <g transform="translate(495, 90)">
+              <rect x="44" y="82" width="8" height="32" rx="3" fill="#6B7280"/>
+              <rect x="0" y="0" width="96" height="86" rx="10" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+              <rect x="0" y="0" width="96" height="22" rx="10" fill="#FCE7F3"/>
+              <text x="48" y="15" text-anchor="middle" fill="#DB2777" font-size="10" font-weight="700">บันทึกการเช่า</text>
+              <rect x="12" y="32" width="38" height="6" rx="3" fill="#F9A8D4"/>
+              <rect x="12" y="45" width="60" height="6" rx="3" fill="#DB2777"/>
+              <rect x="12" y="58" width="48" height="6" rx="3" fill="#F9A8D4"/>
+              <rect x="12" y="71" width="70" height="6" rx="3" fill="#DB2777"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ==========================================================================
+         3. DATA & CENTRALIZED STATE
+         ========================================================================== */
+      const BASE_DAYS = [
+        { id: 'mon', label: 'วันจันทร์', count: 12 },
+        { id: 'tue', label: 'วันอังคาร', count: 18 },
+        { id: 'wed', label: 'วันพุธ', count: 15 },
+        { id: 'thu', label: 'วันพฤหัสบดี', count: 20 }
+      ];
+
+      const MISSION_META = [
+        { num: 1, title: 'สำรวจจำนวนจักรยาน' },
+        { num: 2, title: 'ค้นหาค่าสูงสุดและค่าต่ำสุด' },
+        { num: 3, title: 'สำรวจความแตกต่าง' },
+        { num: 4, title: 'เปรียบเทียบข้อมูลสองชุด' },
+        { num: 5, title: 'ทดลองเปลี่ยนแปลงข้อมูล' },
+        { num: 6, title: 'เมื่อข้อมูลทุกค่าเท่ากัน' },
+        { num: 7, title: 'สำรวจสิ่งที่ค้นพบ' }
+      ];
+
+      const M5_EXPERIMENTS = [
+        {
+          id: 'exp1',
+          title: 'เพิ่มค่าสูงสุดจาก 20 เป็น 30',
+          baseText: 'ข้อมูลใหม่: 12, 18, 15, 30',
+          newData: [12, 18, 15, 30],
+          expected: 'increase',
+          resultText: 'ความแตกต่างเพิ่มขึ้นจาก 8 เป็น 18 คัน เพราะค่าสูงสุดขยับออกไปไกลขึ้น'
+        },
+        {
+          id: 'exp2',
+          title: 'ลดค่าต่ำสุดจาก 12 เป็น 5',
+          baseText: 'ข้อมูลใหม่: 5, 18, 15, 20',
+          newData: [5, 18, 15, 20],
+          expected: 'increase',
+          resultText: 'ความแตกต่างเพิ่มขึ้นจาก 8 เป็น 15 คัน เพราะค่าต่ำสุดลดลงทำให้ช่วงกว้างขึ้น'
+        },
+        {
+          id: 'exp3',
+          title: 'เปลี่ยนค่ากลางจาก 15 เป็น 17',
+          baseText: 'ข้อมูลใหม่: 12, 18, 17, 20',
+          newData: [12, 18, 17, 20],
+          expected: 'same',
+          resultText: 'ความแตกต่างยังคงเท่าเดิมคือ 8 คัน เพราะค่าต่ำสุด (12) และค่าสูงสุด (20) ไม่เปลี่ยนแปลง'
+        },
+        {
+          id: 'exp4',
+          title: 'ลดค่าสูงสุดจาก 20 เป็น 18',
+          baseText: 'ข้อมูลใหม่: 12, 18, 15, 18',
+          newData: [12, 18, 15, 18],
+          expected: 'decrease',
+          resultText: 'ความแตกต่างลดลงจาก 8 เป็น 6 คัน เพราะค่าสูงสุดลดลงเข้าใกล้ค่าต่ำสุดมากขึ้น'
+        }
+      ];
+
+      const M7_QUESTIONS = [
+        {
+          q: 'หากต้องการทราบความแตกต่างระหว่างค่าสูงสุดและค่าต่ำสุด ควรพิจารณาข้อมูลใด',
+          choices: [
+            { id: 'a', text: 'ค่าสูงสุดและค่าต่ำสุด', correct: true },
+            { id: 'b', text: 'ข้อมูลตัวตรงกลางเท่านั้น', correct: false },
+            { id: 'c', text: 'จำนวนวันทั้งหมด', correct: false },
+            { id: 'd', text: 'ผลรวมของข้อมูลทุกวัน', correct: false }
+          ],
+          hint: 'ลองนึกถึงภารกิจที่ 2 และ 3 เราเลือกข้อมูลเพียง 2 ค่ามาเปรียบเทียบกันค่ะ',
+          explain: 'การดูความแตกต่างของข้อมูลชุดนี้ พิจารณาจาก “ค่าสูงสุด” และ “ค่าต่ำสุด” เพื่อดูระยะห่างระหว่างสองปลายของข้อมูล'
+        },
+        {
+          q: 'หากค่าสูงสุดเพิ่มขึ้น แต่ค่าต่ำสุดคงเดิม ความแตกต่างจะเป็นอย่างไร',
+          choices: [
+            { id: 'a', text: 'เพิ่มขึ้น', correct: true },
+            { id: 'b', text: 'ลดลง', correct: false },
+            { id: 'c', text: 'เท่าเดิม', correct: false }
+          ],
+          hint: 'นึกถึงตอนทดลองเพิ่มจักรยานจาก 20 เป็น 30 คัน ระยะห่างบนเส้นจำนวนกว้างขึ้นหรือแคบลงคะ',
+          explain: 'เมื่อค่าสูงสุดขยับออกไปไกลขึ้น ขณะที่ค่าต่ำสุดอยู่ที่เดิม ระยะห่างระหว่างสองค่าจึง “เพิ่มขึ้น”'
+        },
+        {
+          q: 'หากข้อมูลบางค่าที่ไม่ใช่ค่าสูงสุดและค่าต่ำสุดเปลี่ยนแปลง แต่ค่าสูงสุดและค่าต่ำสุดยังคงเดิม ความแตกต่างจะเป็นอย่างไร',
+          choices: [
+            { id: 'a', text: 'เท่าเดิม', correct: true },
+            { id: 'b', text: 'เพิ่มขึ้น', correct: false },
+            { id: 'c', text: 'ลดลง', correct: false }
+          ],
+          hint: 'นึกถึงตอนเปลี่ยน 15 เป็น 17 ในภารกิจที่ 5 ค่าต่ำสุด (12) และค่าสูงสุด (20) ยังอยู่ที่เดิมค่ะ',
+          explain: 'เพราะค่าสูงสุดและค่าต่ำสุดยังคงเดิม ระยะห่างระหว่างสองปลายของข้อมูลจึง “เท่าเดิม”'
+        },
+        {
+          q: 'หากข้อมูลทุกค่ามีค่าเท่ากัน ความแตกต่างระหว่างค่าสูงสุดและค่าต่ำสุดเป็นเท่าใด',
+          choices: [
+            { id: 'a', text: '0 คัน', correct: true },
+            { id: 'b', text: '1 คัน', correct: false },
+            { id: 'c', text: 'เท่ากับค่านั้น', correct: false },
+            { id: 'd', text: 'ไม่สามารถบอกได้', correct: false }
+          ],
+          hint: 'นึกถึงภารกิจที่ 6 (15, 15, 15, 15) ค่าสูงสุดและค่าต่ำสุดอยู่ตำแหน่งเดียวกันบนเส้นจำนวนค่ะ',
+          explain: 'เมื่อข้อมูลทุกค่าเท่ากัน ค่าสูงสุดและค่าต่ำสุดอยู่จุดเดียวกัน ไม่มีระยะห่างระหว่างกัน จึงมีความแตกต่างเท่ากับ 0 คัน'
+        }
+      ];
+
+      function createInitialState() {
+        return {
+          screen: 0, // 0: Start, 1..7: Missions, 8: Summary
+          hintOpen: false,
+          navLock: false,
+          autoAdvanceActive: false,
+          skipped: new Set(),
+          m1: { revealed: new Set() },
+          m2: {
+            maxFound: false,
+            minFound: false,
+            wrongMax: 0,
+            wrongMin: 0,
+            lastWrongId: null,
+            lastCorrectId: null,
+            feedback: '',
+            feedbackType: ''
+          },
+          m3: {
+            compared: false,
+            selected: null,
+            solved: false,
+            wrongCount: 0,
+            feedback: '',
+            feedbackType: ''
+          },
+          m4: {
+            pinkPicked: new Set(),
+            lavPicked: new Set(),
+            wrongPickCount: 0,
+            lastWrongChip: null,
+            lastCorrectChip: null,
+            parkAnswer: null,
+            wrongParkCount: 0,
+            solved: false,
+            feedback: '',
+            feedbackType: ''
+          },
+          m5: {
+            activeExpId: 'exp1',
+            prediction: null,
+            tested: false,
+            completedExps: new Set()
+          },
+          m6: {
+            selected: null,
+            solved: false,
+            wrongCount: 0,
+            feedback: '',
+            feedbackType: ''
+          },
+          m7: {
+            subIndex: 0,
+            solved: [false, false, false, false],
+            wrongCount: [0, 0, 0, 0],
+            selected: [null, null, null, null],
+            feedback: '',
+            feedbackType: ''
+          },
+          summaryCompleted: false
+        };
+      }
+
+      let state = createInitialState();
+      let autoAdvanceTimer = null;
+
+      // DOM References
+      const stageCard = document.getElementById('stageCard');
+      const bottomNav = document.getElementById('bottomNav');
+      const btnNext = document.getElementById('btnNext');
+      const progressFill = document.getElementById('progressFill');
+      const progressText = document.getElementById('progressText');
+      const progressTrack = document.getElementById('progressTrack');
+      const missionPillsBar = document.getElementById('missionPillsBar');
+      const btnSound = document.getElementById('btnSound');
+      const soundIcon = document.getElementById('soundIcon');
+      const fsText = document.getElementById('fsText');
+
+      /* ==========================================================================
+         4. CENTRALIZED PROGRESS, NAVIGATION & AUTO-ADVANCE
+         ========================================================================== */
+      function cancelAutoAdvance() {
+        if (autoAdvanceTimer) {
+          clearTimeout(autoAdvanceTimer);
+          autoAdvanceTimer = null;
+        }
+        state.autoAdvanceActive = false;
+      }
+
+      function advanceForward() {
+        cancelAutoAdvance();
+        if (state.screen === 7 && state.m7.subIndex < M7_QUESTIONS.length - 1) {
+          state.m7.subIndex += 1;
+          state.m7.feedback = '';
+          state.m7.feedbackType = '';
+          state.hintOpen = false;
+          renderMission7();
+          updateNavBar();
+        } else if (state.screen < 8) {
+          goToScreen(state.screen + 1);
+        }
+      }
+
+      function scheduleAutoAdvance() {
+        cancelAutoAdvance();
+        state.autoAdvanceActive = true;
+        autoAdvanceTimer = setTimeout(() => {
+          autoAdvanceTimer = null;
+          state.autoAdvanceActive = false;
+          advanceForward();
+        }, 2000);
+      }
+
+      function isMissionComplete(screenIndex) {
+        switch (screenIndex) {
+          case 1: return state.m1.revealed.size === 4;
+          case 2: return state.m2.maxFound && state.m2.minFound;
+          case 3: return state.m3.solved;
+          case 4: return state.m4.solved;
+          case 5: return state.m5.completedExps.size >= 1;
+          case 6: return state.m6.solved;
+          case 7: return state.m7.solved[state.m7.subIndex] === true;
+          default: return true;
+        }
+      }
+
+      function isMissionPassed(missionNum) {
+        switch (missionNum) {
+          case 1: return state.m1.revealed.size === 4;
+          case 2: return state.m2.maxFound && state.m2.minFound;
+          case 3: return state.m3.solved;
+          case 4: return state.m4.solved;
+          case 5: return state.m5.completedExps.size >= 1;
+          case 6: return state.m6.solved;
+          case 7: return state.m7.solved.every(Boolean);
+          default: return false;
+        }
+      }
+
+      function getPassedCount() {
+        let count = 0;
+        for (let m = 1; m <= 7; m++) {
+          if (isMissionPassed(m)) {
+            count += 1;
+            state.skipped.delete(m);
+          }
+        }
+        return count;
+      }
+
+      function getProgressPercent() {
+        return Math.round((getPassedCount() / 7) * 100);
+      }
+
+      function getHintText(screenIndex) {
+        switch (screenIndex) {
+          case 1: return 'แตะที่การ์ดแต่ละวันเพื่อเปิดดูจำนวนจักรยานให้ครบทั้ง 4 วันนะคะ';
+          case 2: return !state.m2.maxFound
+            ? 'เปรียบเทียบความยาวแถบและตัวเลขทั้ง 4 วัน: 12, 18, 15, 20 วันไหนมากที่สุดคะ'
+            : 'เปรียบเทียบตัวเลขที่เหลือ: 12, 18, 15 วันไหนมีจำนวนน้อยที่สุดคะ';
+          case 3: return 'กดปุ่ม “เปรียบเทียบจำนวน” แล้วนับจำนวนจักรยานสีชมพูที่เหลืออยู่ด้านขวาได้เลยค่ะ';
+          case 4: return 'Pink Park มีค่าต่ำสุด 12 และสูงสุด 20 ส่วน Lavender Park มีค่าต่ำสุด 15 และสูงสุด 18 จากนั้นดูว่าแถบสีของสวนไหนยาวกว่ากันค่ะ';
+          case 5: return 'เลือก 1 การทดลอง → กดคาดการณ์ (เพิ่มขึ้น/ลดลง/เท่าเดิม) → กดปุ่ม “ทดลองเปลี่ยนแปลงข้อมูล” เพื่อดูผลบนเส้นจำนวนค่ะ';
+          case 6: return 'ทั้ง 4 วันมีจำนวน 15 คันเท่ากันหมด แสดงว่าค่าสูงสุดคือ 15 และค่าต่ำสุดก็เป็น 15 ด้วยค่ะ';
+          case 7: return M7_QUESTIONS[state.m7.subIndex].hint;
+          default: return '';
+        }
+      }
+
+      function renderMissionPills() {
+        if (!missionPillsBar) return;
+        const pills = MISSION_META.map(m => {
+          const passed = isMissionPassed(m.num);
+          const isCurrent = state.screen === m.num;
+          const isIncomplete = !passed && (state.skipped.has(m.num) || state.screen > m.num);
+
+          let cls = 'mission-pill';
+          let icon = '';
+          let statusLabel = 'ยังไม่ได้ทำ';
+          if (passed) {
+            cls += ' passed';
+            icon = '✓ ';
+            statusLabel = 'ผ่านแล้ว';
+          } else if (isIncomplete) {
+            cls += ' incomplete';
+            icon = '! ';
+            statusLabel = 'ยังไม่สำเร็จ (แตะเพื่อกลับไปทำ)';
+          }
+          if (isCurrent) cls += ' current';
+
+          return `
+            <button type="button" class="${cls}" data-action="jump-mission" data-screen="${m.num}" title="ภารกิจที่ ${m.num}: ${m.title} — ${statusLabel}">
+              ${icon}${m.num}
+            </button>
+          `;
+        }).join('');
+
+        missionPillsBar.innerHTML = `<span class="mission-pills-label">ภารกิจ:</span>${pills}`;
+      }
+
+      function updateNavBar() {
+        const s = state.screen;
+        const pct = getProgressPercent();
+
+        progressFill.style.width = pct + '%';
+        progressText.textContent = `ความคืบหน้า ${pct}%`;
+        progressTrack.setAttribute('aria-valuenow', String(pct));
+        renderMissionPills();
+
+        if (s >= 1 && s <= 7) {
+          bottomNav.classList.remove('hidden');
+          const complete = isMissionComplete(s);
+          btnNext.disabled = !complete;
+          btnNext.textContent = (s === 7 && state.m7.subIndex === 3) ? 'ดูสรุปผล →' : 'ถัดไป →';
+        } else {
+          bottomNav.classList.add('hidden');
+        }
+      }
+
+      function goToScreen(targetScreen) {
+        if (state.navLock) return;
+        state.navLock = true;
+        setTimeout(() => { state.navLock = false; }, 120);
+
+        cancelAutoAdvance();
+        state.screen = Math.max(0, Math.min(8, targetScreen));
+        state.hintOpen = false;
+        renderScreen();
+        updateNavBar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ==========================================================================
+         5. SHARED UI SNIPPETS & SCREEN RENDERERS
+         ========================================================================== */
+      function hintButtonHTML() {
+        return `<button type="button" class="hint-chip-btn" data-action="toggle-hint">💡 คำใบ้</button>`;
+      }
+
+      function hintHTML() {
+        return `<div class="hint-panel ${state.hintOpen ? 'show' : ''}" id="hintPanel"><strong>คำใบ้:</strong> ${getHintText(state.screen)}</div>`;
+      }
+
+      function autoAdvanceHTML() {
+        if (!state.autoAdvanceActive) return '';
+        return `
+          <div class="auto-advance-box">
+            <div class="auto-advance-label">
+              <span>✓ ถูกต้อง! กำลังไปหน้าถัดไปใน 2 วินาที...</span>
+              <span style="font-size:0.78rem; font-weight:600; opacity:0.85;">กดย้อนกลับได้หากอ่านไม่ทัน</span>
+            </div>
+            <div class="auto-advance-track"><div class="auto-advance-fill"></div></div>
+          </div>
+        `;
+      }
+
+      function revealSkipHTML(actionName, label) {
+        return `
+          <div class="reveal-skip-box">
+            <span class="reveal-skip-text">ตอบผิดครบ 3 ครั้งแล้ว สามารถกดดูเฉลยเพื่อเรียนรู้และไปต่อได้ทันที</span>
+            <button type="button" class="btn btn-reveal" data-action="${actionName}">${label || 'ดูเฉลย / ข้ามขั้นตอนนี้'}</button>
+          </div>
+        `;
+      }
+
+      function renderScreen() {
+        stageCard.style.animation = 'none';
+        void stageCard.offsetWidth;
+        stageCard.style.animation = 'fadeSlide 0.22s ease';
+
+        switch (state.screen) {
+          case 0: renderStartScreen(); break;
+          case 1: renderMission1(); break;
+          case 2: renderMission2(); break;
+          case 3: renderMission3(); break;
+          case 4: renderMission4(); break;
+          case 5: renderMission5(); break;
+          case 6: renderMission6(); break;
+          case 7: renderMission7(); break;
+          case 8: renderSummaryScreen(); break;
+        }
+      }
+
+      /* ----- SCREEN 0: START ----- */
+      function renderStartScreen() {
+        stageCard.innerHTML = `
+          <div class="hero-wrap">
+            <div>
+              <h1 class="hero-title">Range Lab</h1>
+              <p class="hero-sub">สำรวจความแตกต่างของข้อมูล</p>
+            </div>
+            <div class="hero-svg-box">${heroParkSVG()}</div>
+            <p class="hero-desc">
+              ลองสำรวจจำนวนจักรยานที่ถูกเช่าในแต่ละวัน แล้วค้นหาว่าข้อมูลแต่ละชุดแตกต่างกันมากน้อยเพียงใด
+            </p>
+            <button type="button" class="btn btn-primary" data-action="start-activity" style="font-size:1.05rem; padding:12px 32px;">
+              เริ่มกิจกรรม →
+            </button>
+          </div>
+        `;
+      }
+
+      /* ----- SCREEN 1: MISSION 1 ----- */
+      function renderMission1() {
+        const done = state.m1.revealed.size === 4;
+        const cardsHTML = BASE_DAYS.map(d => {
+          const isRev = state.m1.revealed.has(d.id);
+          if (!isRev) {
+            return `
+              <button type="button" class="reveal-card covered" data-action="m1-reveal" data-id="${d.id}">
+                <span class="day-name">${d.label}</span>
+                <span style="font-size:0.9rem; color:var(--primary); font-weight:600;">แตะเพื่อเปิดดูข้อมูล</span>
+              </button>
+            `;
+          }
+          let bikes = '';
+          for (let i = 0; i < d.count; i++) {
+            bikes += `<span class="bike-icon-cell">${bikeSVG('#DB2777', 25)}</span>`;
+          }
+          return `
+            <div class="reveal-card revealed">
+              <div class="day-head">
+                <span class="day-name">${d.label}</span>
+                <span class="day-count">${d.count} คัน</span>
+              </div>
+              <div class="bike-grid">${bikes}</div>
+            </div>
+          `;
+        }).join('');
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 1</span>
+              <h2 class="mission-title">สำรวจจำนวนจักรยาน</h2>
+            </div>
+            <div class="mission-head-right">
+              <span class="day-count">สำรวจแล้ว ${state.m1.revealed.size}/4 วัน</span>
+              ${hintButtonHTML()}
+            </div>
+          </div>
+          <div class="prompt-box">แตะที่การ์ดแต่ละวันเพื่อเปิดเผยจำนวนจักรยานที่ถูกเช่าในสวนสาธารณะ</div>
+          ${hintHTML()}
+          <div class="grid-2">${cardsHTML}</div>
+          <div class="status-banner success ${done ? 'show' : ''}">
+            ✓ สำรวจข้อมูลสำเร็จ! คุณได้เห็นจำนวนจักรยานที่ถูกเช่าครบทั้ง 4 วันแล้ว
+          </div>
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 2: MISSION 2 ----- */
+      function renderMission2() {
+        const bothDone = state.m2.maxFound && state.m2.minFound;
+        const showReveal = (!state.m2.maxFound && state.m2.wrongMax >= 3) || (state.m2.maxFound && !state.m2.minFound && state.m2.wrongMin >= 3);
+        const prompt = !state.m2.maxFound
+          ? 'คำถามที่ 1: วันใดมีจำนวนจักรยานถูกเช่ามากที่สุด'
+          : !state.m2.minFound
+            ? 'คำถามที่ 2: วันใดมีจำนวนจักรยานถูกเช่าน้อยที่สุด'
+            : '✓ พบทั้งค่าสูงสุดและค่าต่ำสุดครบถ้วนแล้ว พร้อมเปรียบเทียบความแตกต่างในขั้นตอนถัดไป';
+
+        const barsHTML = BASE_DAYS.map(d => {
+          const isMax = state.m2.maxFound && d.id === 'thu';
+          const isMin = state.m2.minFound && d.id === 'mon';
+          const isDimmed = bothDone && !isMax && !isMin;
+          const isWrong = state.m2.lastWrongId === d.id && !isMax && !isMin;
+          const isJustCorrect = state.m2.lastCorrectId === d.id && (isMax || isMin);
+          const pct = Math.round((d.count / 20) * 100);
+
+          let cls = '';
+          if (isMax || isMin) cls += ' correct';
+          if (isJustCorrect) cls += ' anim-correct';
+          if (isWrong) cls += ' wrong anim-wrong';
+          if (isDimmed) cls += ' dimmed';
+
+          const badge = isMax
+            ? '<span class="badge-correct">✓ ค่าสูงสุด</span>'
+            : isMin
+              ? '<span class="badge-correct">✓ ค่าต่ำสุด</span>'
+              : isWrong
+                ? '<span class="badge-wrong">✕ ลองใหม่</span>'
+                : '';
+
+          return `
+            <button type="button" class="bar-card ${cls}" data-action="m2-pick" data-id="${d.id}" ${bothDone ? 'disabled' : ''}>
+              <div class="day-head">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="day-name">${d.label}</span>
+                  ${badge}
+                </div>
+                <span class="day-count">${d.count} คัน</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const pairSummary = bothDone ? `
+          <div class="summary-pair">
+            <div class="summary-pair-item">
+              <span style="font-weight:700; color:var(--correct-text);">✓ ค่าสูงสุด (วันพฤหัสบดี)</span>
+              <span class="day-count">20 คัน</span>
+            </div>
+            <div class="summary-pair-item">
+              <span style="font-weight:700; color:var(--correct-text);">✓ ค่าต่ำสุด (วันจันทร์)</span>
+              <span class="day-count">12 คัน</span>
+            </div>
+          </div>
+        ` : '';
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 2</span>
+              <h2 class="mission-title">ค้นหาค่าสูงสุดและค่าต่ำสุด</h2>
+            </div>
+            <div class="mission-head-right">${hintButtonHTML()}</div>
+          </div>
+          <div class="prompt-box">${prompt}</div>
+          ${hintHTML()}
+          <div class="bar-list">${barsHTML}</div>
+          ${showReveal ? revealSkipHTML('m2-reveal') : ''}
+          ${pairSummary}
+          <div class="status-banner ${state.m2.feedbackType} ${state.m2.feedback ? 'show' : ''}">
+            ${state.m2.feedback}
+          </div>
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 3: MISSION 3 ----- */
+      function buildMission3SVG(compared) {
+        const startX = 96;
+        const colW = 34;
+        let row1 = '', row2 = '', connectors = '';
+
+        for (let i = 0; i < 20; i++) {
+          const x = startX + i * colW;
+          const isExtra = i >= 12;
+          const r1Color = compared ? (isExtra ? '#DB2777' : '#9CA3AF') : '#4B5563';
+          const r1Op = compared && !isExtra ? '0.35' : '1';
+
+          if (compared && isExtra) {
+            connectors += `<rect x="${x - 3}" y="18" width="32" height="34" rx="6" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.5"/>`;
+          }
+          row1 += `<g transform="translate(${x}, 24) scale(0.65)" opacity="${r1Op}">${bikeInnerSVG(r1Color)}</g>`;
+
+          if (!isExtra) {
+            const r2Op = compared ? '0.35' : '1';
+            if (compared) {
+              connectors += `<line x1="${x + 13}" y1="45" x2="${x + 13}" y2="75" stroke="#D1D5DB" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+            }
+            row2 += `<g transform="translate(${x}, 78) scale(0.65)" opacity="${r2Op}">${bikeInnerSVG('#6B7280')}</g>`;
+          }
+        }
+
+        const nlStart = 96, nlEnd = 756;
+        const mapNL = v => nlStart + (v / 20) * (nlEnd - nlStart);
+        let ticks = '';
+        for (let v = 0; v <= 20; v += 2) {
+          const tx = mapNL(v);
+          ticks += `
+            <line x1="${tx}" y1="146" x2="${tx}" y2="154" stroke="#9CA3AF" stroke-width="1.5"/>
+            <text x="${tx}" y="170" text-anchor="middle" fill="#6B7280" font-size="11" font-weight="600">${v}</text>
+          `;
+        }
+
+        const spanSVG = compared ? `
+          <line x1="${mapNL(12)}" y1="150" x2="${mapNL(20)}" y2="150" stroke="#DB2777" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="${mapNL(12)}" cy="150" r="6" fill="#DB2777"/>
+          <circle cx="${mapNL(20)}" cy="150" r="6" fill="#DB2777"/>
+          <text x="${(mapNL(12) + mapNL(20)) / 2}" y="138" text-anchor="middle" fill="#DB2777" font-size="12" font-weight="700">ระยะห่างจาก 12 ถึง 20</text>
+        ` : '';
+
+        return `
+          <svg viewBox="0 0 790 185" xmlns="http://www.w3.org/2000/svg" aria-label="เปรียบเทียบจักรยาน 20 คัน กับ 12 คัน และเส้นจำนวน 0 ถึง 20">
+            <text x="10" y="38" fill="#1F2937" font-size="12" font-weight="700">สูงสุด (20)</text>
+            <text x="10" y="92" fill="#4B5563" font-size="12" font-weight="700">ต่ำสุด (12)</text>
+            ${connectors}
+            ${row1}
+            ${row2}
+            <text x="10" y="154" fill="#6B7280" font-size="11" font-weight="700">เส้นจำนวน</text>
+            <line x1="${nlStart}" y1="150" x2="${nlEnd}" y2="150" stroke="#D1D5DB" stroke-width="2.5"/>
+            ${ticks}
+            ${spanSVG}
+          </svg>
+        `;
+      }
+
+      function renderMission3() {
+        const choices = [5, 6, 8, 10];
+        const choicesHTML = choices.map(val => {
+          let cls = '';
+          let prefix = '';
+          if (state.m3.solved && val === 8) {
+            cls = 'correct anim-correct';
+            prefix = '✓ ';
+          } else if (state.m3.selected === val && val !== 8) {
+            cls = 'wrong anim-wrong';
+            prefix = '✕ ';
+          }
+          return `<button type="button" class="choice-btn ${cls}" data-action="m3-answer" data-val="${val}" ${state.m3.solved ? 'disabled' : ''}>${prefix}${val} คัน</button>`;
+        }).join('');
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 3</span>
+              <h2 class="mission-title">สำรวจความแตกต่าง</h2>
+            </div>
+            <div class="mission-head-right">
+              <button type="button" class="btn btn-soft" data-action="m3-compare" style="min-height:34px; padding:5px 12px; font-size:0.84rem;">
+                ${state.m3.compared ? 'แสดงการจับคู่แล้ว' : 'เปรียบเทียบจำนวน'}
+              </button>
+              ${hintButtonHTML()}
+            </div>
+          </div>
+          <div class="viz-panel">${buildMission3SVG(state.m3.compared)}</div>
+          <div class="prompt-box">จำนวนจักรยานที่ถูกเช่ามากที่สุดและน้อยที่สุดแตกต่างกันกี่คัน</div>
+          ${hintHTML()}
+          <div class="grid-4 compact-2">${choicesHTML}</div>
+          ${!state.m3.solved && state.m3.wrongCount >= 3 ? revealSkipHTML('m3-reveal') : ''}
+          <div class="status-banner ${state.m3.feedbackType} ${state.m3.feedback ? 'show' : ''}">
+            ${state.m3.feedback}
+          </div>
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 4: MISSION 4 ----- */
+      function buildMission4SVG(pinkDone, lavDone) {
+        const minS = 10, maxS = 22;
+        const xStart = 128, xEnd = 740;
+        const mapX = v => xStart + ((v - minS) / (maxS - minS)) * (xEnd - xStart);
+
+        const pinkVals = [12, 18, 15, 20];
+        const lavVals = [15, 16, 17, 18];
+
+        let ticks = '';
+        for (let v = minS; v <= maxS; v++) {
+          const x = mapX(v);
+          ticks += `
+            <line x1="${x}" y1="20" x2="${x}" y2="160" stroke="#F3F4F6" stroke-width="1"/>
+            <line x1="${x}" y1="160" x2="${x}" y2="167" stroke="#9CA3AF" stroke-width="1.5"/>
+            <text x="${x}" y="182" text-anchor="middle" fill="#6B7280" font-size="11" font-weight="600">${v}</text>
+          `;
+        }
+
+        const pinkSpan = pinkDone ? `
+          <line x1="${mapX(12)}" y1="54" x2="${mapX(20)}" y2="54" stroke="#DB2777" stroke-width="7" stroke-linecap="round" opacity="0.35"/>
+          <text x="${(mapX(12) + mapX(20)) / 2}" y="36" text-anchor="middle" fill="#DB2777" font-size="12" font-weight="700">ความแตกต่าง 8 คัน (ช่วงกว้างกว่า)</text>
+        ` : '';
+
+        const lavSpan = lavDone ? `
+          <line x1="${mapX(15)}" y1="122" x2="${mapX(18)}" y2="122" stroke="#7C3AED" stroke-width="7" stroke-linecap="round" opacity="0.35"/>
+          <text x="${(mapX(15) + mapX(18)) / 2}" y="104" text-anchor="middle" fill="#7C3AED" font-size="12" font-weight="700">ความแตกต่าง 3 คัน (ช่วงแคบกว่า)</text>
+        ` : '';
+
+        const pinkDots = pinkVals.map(v => {
+          const picked = state.m4.pinkPicked.has(v);
+          return `<circle cx="${mapX(v)}" cy="54" r="${picked ? 7.5 : 5.5}" fill="${picked ? '#DB2777' : '#F9A8D4'}" stroke="#FFFFFF" stroke-width="2"/>`;
+        }).join('');
+
+        const lavDots = lavVals.map(v => {
+          const picked = state.m4.lavPicked.has(v);
+          return `<circle cx="${mapX(v)}" cy="122" r="${picked ? 7.5 : 5.5}" fill="${picked ? '#7C3AED' : '#C4B5FD'}" stroke="#FFFFFF" stroke-width="2"/>`;
+        }).join('');
+
+        return `
+          <svg viewBox="0 0 770 192" xmlns="http://www.w3.org/2000/svg" aria-label="เส้นจำนวนเปรียบเทียบ Pink Park และ Lavender Park">
+            ${ticks}
+            <line x1="${xStart}" y1="160" x2="${xEnd}" y2="160" stroke="#9CA3AF" stroke-width="2"/>
+            <text x="12" y="58" fill="#DB2777" font-size="13" font-weight="700">Pink Park</text>
+            <line x1="${xStart}" y1="54" x2="${xEnd}" y2="54" stroke="#E5E7EB" stroke-width="2"/>
+            ${pinkSpan}
+            ${pinkDots}
+            <text x="12" y="126" fill="#7C3AED" font-size="13" font-weight="700">Lavender Park</text>
+            <line x1="${xStart}" y1="122" x2="${xEnd}" y2="122" stroke="#E5E7EB" stroke-width="2"/>
+            ${lavSpan}
+            ${lavDots}
+          </svg>
+        `;
+      }
+
+      function renderMission4() {
+        const pinkDone = state.m4.pinkPicked.has(12) && state.m4.pinkPicked.has(20);
+        const lavDone = state.m4.lavPicked.has(15) && state.m4.lavPicked.has(18);
+        const readyToAsk = pinkDone && lavDone;
+
+        const pinkChips = [12, 18, 15, 20].map(v => {
+          const key = `p-${v}`;
+          const picked = state.m4.pinkPicked.has(v);
+          const isWrong = state.m4.lastWrongChip === key;
+          const isJustCorrect = state.m4.lastCorrectChip === key;
+          const cls = picked ? `correct ${isJustCorrect ? 'anim-correct' : ''}` : isWrong ? 'wrong anim-wrong' : '';
+          const prefix = picked ? '✓ ' : isWrong ? '✕ ' : '';
+          return `<button type="button" class="data-chip ${cls}" data-action="m4-pick-pink" data-val="${v}" ${pinkDone ? 'disabled' : ''}>${prefix}${v} คัน</button>`;
+        }).join('');
+
+        const lavChips = [15, 16, 17, 18].map(v => {
+          const key = `l-${v}`;
+          const picked = state.m4.lavPicked.has(v);
+          const isWrong = state.m4.lastWrongChip === key;
+          const isJustCorrect = state.m4.lastCorrectChip === key;
+          const cls = picked ? `correct ${isJustCorrect ? 'anim-correct' : ''}` : isWrong ? 'wrong anim-wrong' : '';
+          const prefix = picked ? '✓ ' : isWrong ? '✕ ' : '';
+          return `<button type="button" class="data-chip ${cls}" data-action="m4-pick-lav" data-val="${v}" ${lavDone ? 'disabled' : ''}>${prefix}${v} คัน</button>`;
+        }).join('');
+
+        const questionSection = readyToAsk ? `
+          <div class="prompt-box">สวนแห่งใดมีความแตกต่างระหว่างจำนวนจักรยานที่ถูกเช่ามากที่สุดและน้อยที่สุดมากกว่า</div>
+          <div class="grid-2">
+            <button type="button" class="choice-btn ${state.m4.solved ? 'correct anim-correct' : ''}" data-action="m4-park-ans" data-val="pink" ${state.m4.solved ? 'disabled' : ''}>
+              <span>${state.m4.solved ? '✓ ' : ''}Pink Park</span>
+              <span style="font-size:0.85rem; opacity:0.85;">ความแตกต่าง 8 คัน</span>
+            </button>
+            <button type="button" class="choice-btn ${state.m4.parkAnswer === 'lav' ? 'wrong anim-wrong' : ''}" data-action="m4-park-ans" data-val="lav" ${state.m4.solved ? 'disabled' : ''}>
+              <span>${state.m4.parkAnswer === 'lav' ? '✕ ' : ''}Lavender Park</span>
+              <span style="font-size:0.85rem; opacity:0.85;">ความแตกต่าง 3 คัน</span>
+            </button>
+          </div>
+          ${!state.m4.solved && state.m4.wrongParkCount >= 3 ? revealSkipHTML('m4-reveal-park') : ''}
+        ` : (!readyToAsk && state.m4.wrongPickCount >= 3 ? revealSkipHTML('m4-reveal-picks', 'ดูเฉลยค่าสูงสุด–ต่ำสุด') : '');
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 4</span>
+              <h2 class="mission-title">เปรียบเทียบข้อมูลสองชุด</h2>
+            </div>
+            <div class="mission-head-right">${hintButtonHTML()}</div>
+          </div>
+          <div class="prompt-box">ขั้นตอนที่ 1: แตะเลือก “ค่าสูงสุด” และ “ค่าต่ำสุด” ของแต่ละสวนเพื่อแสดงแถบระยะห่างบนมาตราส่วนเดียวกัน</div>
+          ${hintHTML()}
+          <div class="grid-2">
+            <div class="park-block">
+              <div class="day-head">
+                <span class="day-name" style="color:var(--primary);">Pink Park</span>
+                <span style="font-size:0.82rem; font-weight:700; color:${pinkDone ? 'var(--correct-text)' : 'var(--text-muted)'};">${pinkDone ? '✓ ครบแล้ว (ต่าง 8 คัน)' : 'เลือกสูงสุดและต่ำสุด'}</span>
+              </div>
+              <div class="chip-row">${pinkChips}</div>
+            </div>
+            <div class="park-block">
+              <div class="day-head">
+                <span class="day-name" style="color:var(--lavender);">Lavender Park</span>
+                <span style="font-size:0.82rem; font-weight:700; color:${lavDone ? 'var(--correct-text)' : 'var(--text-muted)'};">${lavDone ? '✓ ครบแล้ว (ต่าง 3 คัน)' : 'เลือกสูงสุดและต่ำสุด'}</span>
+              </div>
+              <div class="chip-row">${lavChips}</div>
+            </div>
+          </div>
+          <div class="viz-panel">${buildMission4SVG(pinkDone, lavDone)}</div>
+          ${questionSection}
+          <div class="status-banner ${state.m4.feedbackType} ${state.m4.feedback ? 'show' : ''}">
+            ${state.m4.feedback}
+          </div>
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 5: MISSION 5 (INTERACTIVE SANDBOX, SCALE 0-35) ----- */
+      function buildMission5SVG(exp, tested) {
+        const minS = 0, maxS = 35;
+        const xStart = 122, xEnd = 744;
+        const mapX = v => xStart + ((v - minS) / (maxS - minS)) * (xEnd - xStart);
+
+        const baseData = [12, 18, 15, 20];
+        const newData = exp.newData;
+        const newMin = Math.min(...newData);
+        const newMax = Math.max(...newData);
+        const newDiff = newMax - newMin;
+
+        let ticks = '';
+        for (let v = 0; v <= 35; v += 5) {
+          const x = mapX(v);
+          ticks += `
+            <line x1="${x}" y1="18" x2="${x}" y2="154" stroke="#F3F4F6" stroke-width="1"/>
+            <line x1="${x}" y1="154" x2="${x}" y2="161" stroke="#9CA3AF" stroke-width="1.5"/>
+            <text x="${x}" y="176" text-anchor="middle" fill="#6B7280" font-size="11" font-weight="600">${v}</text>
+          `;
+        }
+
+        const baseDots = baseData.map(v => `<circle cx="${mapX(v)}" cy="52" r="5.5" fill="#6B7280" stroke="#FFFFFF" stroke-width="2"/>`).join('');
+
+        const seenCount = {};
+        const newDots = tested ? newData.map(v => {
+          seenCount[v] = (seenCount[v] || 0) + 1;
+          const dy = seenCount[v] > 1 ? -11 : 0;
+          const isExtreme = v === newMin || v === newMax;
+          return `<circle cx="${mapX(v)}" cy="${118 + dy}" r="${isExtreme ? 7 : 5.5}" fill="${isExtreme ? '#DB2777' : '#F472B6'}" stroke="#FFFFFF" stroke-width="2"/>`;
+        }).join('') : '';
+
+        const newRowSVG = tested ? `
+          <line x1="${mapX(newMin)}" y1="118" x2="${mapX(newMax)}" y2="118" stroke="#DB2777" stroke-width="7" stroke-linecap="round" opacity="0.35"/>
+          <text x="${(mapX(newMin) + mapX(newMax)) / 2}" y="98" text-anchor="middle" fill="#DB2777" font-size="12" font-weight="700">หลังเปลี่ยน: ${newMin} ถึง ${newMax} (ต่าง ${newDiff} คัน)</text>
+          ${newDots}
+        ` : `
+          <text x="${(xStart + xEnd) / 2}" y="122" text-anchor="middle" fill="#9CA3AF" font-size="12" font-weight="600">เลือกคาดการณ์แล้วกด “ทดลองเปลี่ยนแปลงข้อมูล” เพื่อดูผลลัพธ์</text>
+        `;
+
+        return `
+          <svg viewBox="0 0 770 186" xmlns="http://www.w3.org/2000/svg" aria-label="เส้นจำนวนเปรียบเทียบก่อนและหลังเปลี่ยนแปลงข้อมูล">
+            ${ticks}
+            <line x1="${xStart}" y1="154" x2="${xEnd}" y2="154" stroke="#9CA3AF" stroke-width="2"/>
+            <text x="10" y="56" fill="#4B5563" font-size="12" font-weight="700">ข้อมูลเดิม</text>
+            <line x1="${xStart}" y1="52" x2="${xEnd}" y2="52" stroke="#E5E7EB" stroke-width="2"/>
+            <line x1="${mapX(12)}" y1="52" x2="${mapX(20)}" y2="52" stroke="#6B7280" stroke-width="7" stroke-linecap="round" opacity="0.3"/>
+            <text x="${(mapX(12) + mapX(20)) / 2}" y="35" text-anchor="middle" fill="#4B5563" font-size="11.5" font-weight="700">เดิม: 12 ถึง 20 (ต่าง 8 คัน)</text>
+            ${baseDots}
+            <text x="10" y="122" fill="#DB2777" font-size="12" font-weight="700">หลังทดลอง</text>
+            <line x1="${xStart}" y1="118" x2="${xEnd}" y2="118" stroke="#E5E7EB" stroke-width="2"/>
+            ${newRowSVG}
+          </svg>
+        `;
+      }
+
+      function renderMission5() {
+        const exp = M5_EXPERIMENTS.find(e => e.id === state.m5.activeExpId) || M5_EXPERIMENTS[0];
+        const expCardsHTML = M5_EXPERIMENTS.map(e => {
+          const isSel = e.id === state.m5.activeExpId;
+          const isDone = state.m5.completedExps.has(e.id);
+          return `
+            <button type="button" class="exp-card ${isSel ? 'selected' : ''} ${isDone ? 'done-exp' : ''}" data-action="m5-exp" data-id="${e.id}">
+              <div class="day-head">
+                <span class="exp-title">${e.title}</span>
+                ${isDone ? '<span style="color:var(--correct-text); font-weight:800;">✓</span>' : ''}
+              </div>
+              <span class="exp-sub">${e.baseText}</span>
+            </button>
+          `;
+        }).join('');
+
+        const preds = [
+          { id: 'increase', label: 'เพิ่มขึ้น' },
+          { id: 'decrease', label: 'ลดลง' },
+          { id: 'same', label: 'เท่าเดิม' }
+        ];
+        const predHTML = preds.map(p => {
+          let cls = state.m5.prediction === p.id ? 'active' : '';
+          let prefix = '';
+          if (state.m5.tested && state.m5.prediction === p.id) {
+            if (p.id === exp.expected) { cls = 'correct anim-correct'; prefix = '✓ '; }
+            else { cls = 'wrong anim-wrong'; prefix = '✕ '; }
+          }
+          return `<button type="button" class="choice-btn ${cls}" data-action="m5-pred" data-val="${p.id}" style="min-height:48px;">${prefix}${p.label}</button>`;
+        }).join('');
+
+        let resultBanner = '';
+        if (state.m5.tested) {
+          const matched = state.m5.prediction === exp.expected;
+          resultBanner = `
+            <div class="status-banner ${matched ? 'success' : 'error'} show">
+              ${matched ? '✓ คาดการณ์ได้ตรงกับผลลัพธ์เลยค่ะ! ' : '✕ ผลลัพธ์จริงต่างจากที่คาดการณ์ไว้เล็กน้อย: '}
+              ${exp.resultText} (สามารถทดลองกรณีอื่นเพิ่มเติม หรือกด “ถัดไป” ได้ทันที)
+            </div>
+          `;
+        }
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 5</span>
+              <h2 class="mission-title">ทดลองเปลี่ยนแปลงข้อมูล</h2>
+            </div>
+            <div class="mission-head-right">
+              <span class="day-count">ทดลองแล้ว ${state.m5.completedExps.size}/4 กรณี</span>
+              ${hintButtonHTML()}
+            </div>
+          </div>
+          <div class="prompt-box">เลือก 1 กรณีการทดลอง คาดการณ์ผลลัพธ์ แล้วกด “ทดลองเปลี่ยนแปลงข้อมูล” (ทุกกรณีเริ่มจากชุดข้อมูลเดิม 12, 18, 15, 20)</div>
+          ${hintHTML()}
+          <div class="grid-2">${expCardsHTML}</div>
+          <div class="viz-panel">
+            <div style="font-size:0.92rem; font-weight:700; color:var(--text-main);">1. คาดการณ์ว่าความแตกต่างระหว่างค่าสูงสุดและค่าต่ำสุดจะเป็นอย่างไร</div>
+            <div class="grid-3">${predHTML}</div>
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" data-action="m5-run" ${!state.m5.prediction ? 'disabled' : ''}>
+                ทดลองเปลี่ยนแปลงข้อมูล
+              </button>
+            </div>
+            ${buildMission5SVG(exp, state.m5.tested)}
+          </div>
+          ${resultBanner}
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 6: MISSION 6 ----- */
+      function buildMission6SVG() {
+        const nlStart = 60, nlEnd = 710;
+        const mapX = v => nlStart + (v / 20) * (nlEnd - nlStart);
+        let ticks = '';
+        for (let v = 0; v <= 20; v += 5) {
+          const x = mapX(v);
+          ticks += `
+            <line x1="${x}" y1="54" x2="${x}" y2="62" stroke="#9CA3AF" stroke-width="1.5"/>
+            <text x="${x}" y="78" text-anchor="middle" fill="#6B7280" font-size="11.5" font-weight="600">${v}</text>
+          `;
+        }
+        const x15 = mapX(15);
+        return `
+          <svg viewBox="0 0 760 92" xmlns="http://www.w3.org/2000/svg" aria-label="เส้นจำนวนแสดงค่าสูงสุดและค่าต่ำสุดอยู่ที่ตำแหน่ง 15 เหมือนกัน">
+            <line x1="${nlStart}" y1="58" x2="${nlEnd}" y2="58" stroke="#D1D5DB" stroke-width="2.5"/>
+            ${ticks}
+            <circle cx="${x15}" cy="58" r="8" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5"/>
+            <text x="${x15}" y="30" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="700">
+              ค่าสูงสุดและค่าต่ำสุดอยู่ที่ 15 เหมือนกัน (ระยะห่าง = 0)
+            </text>
+          </svg>
+        `;
+      }
+
+      function renderMission6() {
+        const eqBars = ['วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี'].map(day => `
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="width:92px; font-weight:700; font-size:0.92rem;">${day}</span>
+            <div class="bar-track" style="flex:1;"><div class="bar-fill" style="width:75%; background:var(--primary);"></div></div>
+            <span class="day-count">15 คัน</span>
+          </div>
+        `).join('');
+
+        const choices = [0, 5, 10, 15].map(v => {
+          let cls = '', prefix = '';
+          if (state.m6.solved && v === 0) { cls = 'correct anim-correct'; prefix = '✓ '; }
+          else if (state.m6.selected === v && v !== 0) { cls = 'wrong anim-wrong'; prefix = '✕ '; }
+          return `<button type="button" class="choice-btn ${cls}" data-action="m6-answer" data-val="${v}" ${state.m6.solved ? 'disabled' : ''}>${prefix}${v} คัน</button>`;
+        }).join('');
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 6</span>
+              <h2 class="mission-title">เมื่อข้อมูลทุกค่าเท่ากัน</h2>
+            </div>
+            <div class="mission-head-right">${hintButtonHTML()}</div>
+          </div>
+          <div class="viz-panel">
+            <div style="display:flex; flex-direction:column; gap:8px;">${eqBars}</div>
+            ${state.m6.solved ? buildMission6SVG() : ''}
+          </div>
+          <div class="prompt-box">เมื่อจำนวนจักรยานที่ถูกเช่าทุกวันเท่ากัน ความแตกต่างระหว่างค่าสูงสุดและค่าต่ำสุดเป็นเท่าใด</div>
+          ${hintHTML()}
+          <div class="grid-4 compact-2">${choices}</div>
+          ${!state.m6.solved && state.m6.wrongCount >= 3 ? revealSkipHTML('m6-reveal') : ''}
+          <div class="status-banner ${state.m6.feedbackType} ${state.m6.feedback ? 'show' : ''}">
+            ${state.m6.feedback}
+          </div>
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 7: MISSION 7 ----- */
+      function renderMission7() {
+        const i = state.m7.subIndex;
+        const item = M7_QUESTIONS[i];
+        const isSolved = state.m7.solved[i];
+
+        const choicesHTML = item.choices.map(c => {
+          let cls = '', prefix = '';
+          if (isSolved && c.correct) { cls = 'correct anim-correct'; prefix = '✓ '; }
+          else if (state.m7.selected[i] === c.id && !c.correct) { cls = 'wrong anim-wrong'; prefix = '✕ '; }
+          return `<button type="button" class="choice-btn ${cls}" data-action="m7-answer" data-id="${c.id}" ${isSolved ? 'disabled' : ''}>${prefix}${c.text}</button>`;
+        }).join('');
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">ภารกิจที่ 7</span>
+              <h2 class="mission-title">สำรวจสิ่งที่ค้นพบ</h2>
+            </div>
+            <div class="mission-head-right">
+              <span class="day-count">ข้อที่ ${i + 1}/4</span>
+              ${hintButtonHTML()}
+            </div>
+          </div>
+          <div class="prompt-box">${item.q}</div>
+          ${hintHTML()}
+          <div class="grid-2">${choicesHTML}</div>
+          ${!isSolved && state.m7.wrongCount[i] >= 3 ? revealSkipHTML('m7-reveal', 'ดูเฉลย / ข้ามข้อนี้') : ''}
+          <div class="status-banner ${isSolved ? 'success' : state.m7.feedbackType} ${isSolved || state.m7.feedback ? 'show' : ''}">
+            ${isSolved ? '✓ ' + item.explain : state.m7.feedback}
+          </div>
+          ${autoAdvanceHTML()}
+        `;
+      }
+
+      /* ----- SCREEN 8: SUMMARY SCREEN ----- */
+      function buildSummarySVG() {
+        const minS = 10, maxS = 22;
+        const xStart = 148, xEnd = 740;
+        const mapX = v => xStart + ((v - minS) / (maxS - minS)) * (xEnd - xStart);
+
+        return `
+          <svg viewBox="0 0 770 165" xmlns="http://www.w3.org/2000/svg" aria-label="เปรียบเทียบช่วงกว้าง ช่วงแคบ และข้อมูลเท่ากันทั้งหมด">
+            <text x="12" y="34" fill="#DB2777" font-size="12.5" font-weight="700">ช่วงกว้าง (ต่าง 8)</text>
+            <line x1="${xStart}" y1="30" x2="${xEnd}" y2="30" stroke="#E5E7EB" stroke-width="2"/>
+            <line x1="${mapX(12)}" y1="30" x2="${mapX(20)}" y2="30" stroke="#DB2777" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+            <circle cx="${mapX(12)}" cy="30" r="6" fill="#DB2777"/>
+            <circle cx="${mapX(20)}" cy="30" r="6" fill="#DB2777"/>
+
+            <text x="12" y="84" fill="#7C3AED" font-size="12.5" font-weight="700">ช่วงแคบ (ต่าง 3)</text>
+            <line x1="${xStart}" y1="80" x2="${xEnd}" y2="80" stroke="#E5E7EB" stroke-width="2"/>
+            <line x1="${mapX(15)}" y1="80" x2="${mapX(18)}" y2="80" stroke="#7C3AED" stroke-width="7" stroke-linecap="round" opacity="0.4"/>
+            <circle cx="${mapX(15)}" cy="80" r="6" fill="#7C3AED"/>
+            <circle cx="${mapX(18)}" cy="80" r="6" fill="#7C3AED"/>
+
+            <text x="12" y="134" fill="#4B5563" font-size="12.5" font-weight="700">เท่ากันหมด (ต่าง 0)</text>
+            <line x1="${xStart}" y1="130" x2="${xEnd}" y2="130" stroke="#E5E7EB" stroke-width="2"/>
+            <circle cx="${mapX(15)}" cy="130" r="6.5" fill="#4B5563"/>
+          </svg>
+        `;
+      }
+
+      function renderSummaryScreen() {
+        const pct = getProgressPercent();
+        const incompleteMissions = MISSION_META.filter(m => !isMissionPassed(m.num));
+        const allPassed = incompleteMissions.length === 0;
+
+        const statusSection = allPassed ? `
+          <div class="status-banner success show">
+            ✓ ผ่านครบทุกภารกิจ 100% ยอดเยี่ยมมากค่ะ!
+          </div>
+        ` : `
+          <div class="incomplete-box">
+            <div class="incomplete-box-title">
+              ⚠ ภารกิจที่ยังไม่สำเร็จ (${incompleteMissions.length} ภารกิจ) — ความสำเร็จรวม ${pct}%
+            </div>
+            ${incompleteMissions.map(m => `
+              <div class="incomplete-item">
+                <span class="incomplete-item-name">ภารกิจที่ ${m.num}: ${m.title}</span>
+                <button type="button" class="btn btn-soft" data-action="jump-mission" data-screen="${m.num}" style="min-height:34px; padding:5px 12px; font-size:0.84rem;">
+                  กลับไปทำภารกิจนี้ →
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        stageCard.innerHTML = `
+          <div class="mission-head">
+            <div>
+              <span class="mission-tag">สรุปสิ่งที่ค้นพบ</span>
+              <h2 class="mission-title">Range Lab</h2>
+            </div>
+            <div class="mission-head-right">
+              <span class="day-count" style="background:${allPassed ? 'var(--correct-bg)' : 'var(--hint-bg)'}; color:${allPassed ? 'var(--correct-text)' : '#92400E'};">
+                ความสำเร็จรวม ${pct}%
+              </span>
+            </div>
+          </div>
+          ${statusSection}
+          <div class="viz-panel">${buildSummarySVG()}</div>
+          <ul class="summary-list">
+            <li>การเปรียบเทียบค่าสูงสุดกับค่าต่ำสุดช่วยให้ทราบความแตกต่างของข้อมูล</li>
+            <li>ข้อมูลที่มีระยะห่างระหว่างค่าสูงสุดและค่าต่ำสุดมาก มีพิสัยมาก</li>
+            <li>การเปลี่ยนแปลงข้อมูลบางค่าอาจไม่ส่งผลต่อพิสัย หากค่าสูงสุดและค่าต่ำสุดยังคงเดิม</li>
+            <li>หากข้อมูลทุกค่าเท่ากัน พิสัยจะเท่ากับศูนย์</li>
+          </ul>
+          <div class="status-banner success ${state.summaryCompleted ? 'show' : ''}" id="finishBanner">
+            ✓ บันทึกการทำกิจกรรมเสร็จสิ้นแล้ว พร้อมเข้าสู่ขั้นต่อไปในระบบ SATI × SATY!
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" data-action="finish-activity">เสร็จสิ้นกิจกรรม</button>
+            <button type="button" class="btn btn-outline" data-action="restart-all">เล่นอีกครั้ง</button>
+          </div>
+        `;
+      }
+
+      /* ==========================================================================
+         6. CENTRALIZED EVENT DELEGATION
+         ========================================================================== */
+      document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target || target.disabled) return;
+
+        const action = target.getAttribute('data-action');
+
+        switch (action) {
+          case 'start-activity':
+            SoundFX.playClick();
+            goToScreen(1);
+            break;
+
+          case 'restart-all':
+            SoundFX.playClick();
+            cancelAutoAdvance();
+            state = createInitialState();
+            renderScreen();
+            updateNavBar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            break;
+
+          case 'toggle-sound': {
+            const on = SoundFX.toggle();
+            btnSound.setAttribute('aria-pressed', String(on));
+            soundIcon.textContent = on ? '🔊' : '🔇';
+            break;
+          }
+
+          case 'toggle-fullscreen':
+            SoundFX.playClick();
+            try {
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+              } else {
+                document.exitFullscreen().catch(() => {});
+              }
+            } catch (err) {}
+            break;
+
+          case 'toggle-hint': {
+            SoundFX.playClick();
+            state.hintOpen = !state.hintOpen;
+            const hp = document.getElementById('hintPanel');
+            if (hp) hp.classList.toggle('show', state.hintOpen);
+            break;
+          }
+
+          case 'nav-back':
+            SoundFX.playClick();
+            cancelAutoAdvance();
+            if (state.screen === 7 && state.m7.subIndex > 0) {
+              state.m7.subIndex -= 1;
+              state.m7.feedback = '';
+              state.m7.feedbackType = '';
+              state.hintOpen = false;
+              renderMission7();
+              updateNavBar();
+            } else if (state.screen > 0) {
+              goToScreen(state.screen - 1);
+            }
+            break;
+
+          case 'nav-skip':
+            SoundFX.playClick();
+            if (state.screen >= 1 && state.screen <= 7 && !isMissionPassed(state.screen)) {
+              state.skipped.add(state.screen);
+            }
+            advanceForward();
+            break;
+
+          case 'nav-next':
+            if (!isMissionComplete(state.screen)) return;
+            SoundFX.playClick();
+            advanceForward();
+            break;
+
+          case 'jump-mission': {
+            SoundFX.playClick();
+            const targetNum = Number(target.getAttribute('data-screen'));
+            if (targetNum >= 1 && targetNum <= 7) {
+              if (targetNum === 7) {
+                const firstUnsolved = state.m7.solved.findIndex(v => !v);
+                state.m7.subIndex = firstUnsolved >= 0 ? firstUnsolved : 0;
+                state.m7.feedback = '';
+                state.m7.feedbackType = '';
+              }
+              goToScreen(targetNum);
+            }
+            break;
+          }
+
+          // Mission 1
+          case 'm1-reveal': {
+            const id = target.getAttribute('data-id');
+            if (!state.m1.revealed.has(id)) {
+              state.m1.revealed.add(id);
+              if (state.m1.revealed.size === 4) {
+                SoundFX.playCorrect();
+                scheduleAutoAdvance();
+              } else {
+                SoundFX.playPop();
+              }
+              renderMission1();
+              updateNavBar();
+            }
+            break;
+          }
+
+          // Mission 2
+          case 'm2-pick': {
+            const id = target.getAttribute('data-id');
+            state.m2.lastWrongId = null;
+            state.m2.lastCorrectId = null;
+            if (!state.m2.maxFound) {
+              if (id === 'thu') {
+                state.m2.maxFound = true;
+                state.m2.lastCorrectId = id;
+                state.m2.feedback = '✓ ถูกต้องค่ะ! วันพฤหัสบดีมีจำนวนมากที่สุด (20 คัน) ต่อไปเลือกวันที่มีจำนวนน้อยที่สุดนะคะ';
+                state.m2.feedbackType = 'success';
+                SoundFX.playCorrect();
+              } else {
+                state.m2.wrongMax += 1;
+                state.m2.lastWrongId = id;
+                state.m2.feedback = '✕ ยังไม่ใช่ค่ะ ลองสังเกตแถบที่ยาวที่สุดและตัวเลขที่มากที่สุดอีกครั้งนะคะ';
+                state.m2.feedbackType = 'error';
+                SoundFX.playWrong();
+              }
+            } else if (!state.m2.minFound) {
+              if (id === 'mon') {
+                state.m2.minFound = true;
+                state.m2.lastCorrectId = id;
+                state.m2.feedback = '✓ เยี่ยมมากค่ะ! ค่าสูงสุดคือ 20 คัน และค่าต่ำสุดคือ 12 คัน';
+                state.m2.feedbackType = 'success';
+                SoundFX.playCorrect();
+                scheduleAutoAdvance();
+              } else {
+                state.m2.wrongMin += 1;
+                state.m2.lastWrongId = id;
+                state.m2.feedback = '✕ ยังไม่ใช่ค่ะ ลองสังเกตแถบที่สั้นที่สุดและตัวเลขที่น้อยที่สุดอีกครั้งนะคะ';
+                state.m2.feedbackType = 'error';
+                SoundFX.playWrong();
+              }
+            }
+            renderMission2();
+            updateNavBar();
+            break;
+          }
+
+          case 'm2-reveal':
+            SoundFX.playPop();
+            if (!state.m2.maxFound) {
+              state.m2.maxFound = true;
+              state.m2.lastCorrectId = 'thu';
+              state.m2.lastWrongId = null;
+              state.m2.feedback = '✓ เฉลย: วันพฤหัสบดีมีจำนวนมากที่สุด (20 คัน) ต่อไปลองเลือกวันที่มีจำนวนน้อยที่สุดนะคะ';
+              state.m2.feedbackType = 'success';
+            } else {
+              state.m2.minFound = true;
+              state.m2.lastCorrectId = 'mon';
+              state.m2.lastWrongId = null;
+              state.m2.feedback = '✓ เฉลย: วันจันทร์มีจำนวนน้อยที่สุด (12 คัน) กดปุ่ม “ถัดไป” เพื่อดำเนินการต่อได้เลยค่ะ';
+              state.m2.feedbackType = 'success';
+            }
+            renderMission2();
+            updateNavBar();
+            break;
+
+          // Mission 3
+          case 'm3-compare':
+            SoundFX.playWhoosh();
+            state.m3.compared = true;
+            renderMission3();
+            updateNavBar();
+            break;
+
+          case 'm3-answer': {
+            const val = Number(target.getAttribute('data-val'));
+            state.m3.selected = val;
+            if (val === 8) {
+              state.m3.compared = true;
+              state.m3.solved = true;
+              state.m3.feedback = '✓ ถูกต้องค่ะ! เมื่อจับคู่ครบ 12 คู่ จะเหลือจักรยานสีชมพู 8 คัน ตรงกับระยะห่างจาก 12 ถึง 20 บนเส้นจำนวน';
+              state.m3.feedbackType = 'success';
+              SoundFX.playCorrect();
+              scheduleAutoAdvance();
+            } else {
+              state.m3.wrongCount += 1;
+              state.m3.feedback = '✕ ยังไม่ใช่ค่ะ ลองกดปุ่ม “เปรียบเทียบจำนวน” แล้วนับจักรยานสีชมพูที่เหลือดูอีกครั้งนะคะ';
+              state.m3.feedbackType = 'error';
+              SoundFX.playWrong();
+            }
+            renderMission3();
+            updateNavBar();
+            break;
+          }
+
+          case 'm3-reveal':
+            SoundFX.playPop();
+            state.m3.compared = true;
+            state.m3.solved = true;
+            state.m3.selected = 8;
+            state.m3.feedback = '✓ เฉลย: แตกต่างกัน 8 คัน (ระยะห่างจาก 12 ถึง 20 บนเส้นจำนวน) กดปุ่ม “ถัดไป” ได้เลยค่ะ';
+            state.m3.feedbackType = 'success';
+            renderMission3();
+            updateNavBar();
+            break;
+
+          // Mission 4
+          case 'm4-pick-pink': {
+            const v = Number(target.getAttribute('data-val'));
+            state.m4.lastWrongChip = null;
+            state.m4.lastCorrectChip = null;
+            if (v === 12 || v === 20) {
+              state.m4.pinkPicked.add(v);
+              state.m4.lastCorrectChip = `p-${v}`;
+              state.m4.feedback = '✓ ถูกต้องค่ะ! เลือกค่าสูงสุดและค่าต่ำสุดต่อไปได้เลย';
+              state.m4.feedbackType = 'success';
+              SoundFX.playSnap();
+            } else {
+              state.m4.wrongPickCount += 1;
+              state.m4.lastWrongChip = `p-${v}`;
+              state.m4.feedback = '✕ สำหรับ Pink Park ค่าที่เลือกยังไม่ใช่ค่าสูงสุด (20) หรือค่าต่ำสุด (12) นะคะ';
+              state.m4.feedbackType = 'error';
+              SoundFX.playWrong();
+            }
+            renderMission4();
+            updateNavBar();
+            break;
+          }
+
+          case 'm4-pick-lav': {
+            const v = Number(target.getAttribute('data-val'));
+            state.m4.lastWrongChip = null;
+            state.m4.lastCorrectChip = null;
+            if (v === 15 || v === 18) {
+              state.m4.lavPicked.add(v);
+              state.m4.lastCorrectChip = `l-${v}`;
+              state.m4.feedback = '✓ ถูกต้องค่ะ!';
+              state.m4.feedbackType = 'success';
+              SoundFX.playSnap();
+            } else {
+              state.m4.wrongPickCount += 1;
+              state.m4.lastWrongChip = `l-${v}`;
+              state.m4.feedback = '✕ สำหรับ Lavender Park ค่าที่เลือกยังไม่ใช่ค่าสูงสุด (18) หรือค่าต่ำสุด (15) นะคะ';
+              state.m4.feedbackType = 'error';
+              SoundFX.playWrong();
+            }
+            renderMission4();
+            updateNavBar();
+            break;
+          }
+
+          case 'm4-reveal-picks':
+            SoundFX.playPop();
+            state.m4.pinkPicked = new Set([12, 20]);
+            state.m4.lavPicked = new Set([15, 18]);
+            state.m4.lastWrongChip = null;
+            state.m4.feedback = '✓ แสดงค่าสูงสุดและค่าต่ำสุดของทั้งสองสวนแล้ว ต่อไปเลือกสวนที่มีความแตกต่างมากกว่าได้เลยค่ะ';
+            state.m4.feedbackType = 'success';
+            renderMission4();
+            updateNavBar();
+            break;
+
+          case 'm4-park-ans': {
+            const ans = target.getAttribute('data-val');
+            state.m4.parkAnswer = ans;
+            if (ans === 'pink') {
+              state.m4.solved = true;
+              state.m4.feedback = '✓ ถูกต้องค่ะ! Pink Park มีช่วงข้อมูลกว้างกว่า (ต่างกัน 8 คัน) ขณะที่ Lavender Park ต่างกัน 3 คัน';
+              state.m4.feedbackType = 'success';
+              SoundFX.playCorrect();
+              scheduleAutoAdvance();
+            } else {
+              state.m4.wrongParkCount += 1;
+              state.m4.feedback = '✕ ยังไม่ใช่ค่ะ ลองเปรียบเทียบความยาวแถบระยะห่างระหว่าง Pink Park (8 คัน) กับ Lavender Park (3 คัน) อีกครั้งนะคะ';
+              state.m4.feedbackType = 'error';
+              SoundFX.playWrong();
+            }
+            renderMission4();
+            updateNavBar();
+            break;
+          }
+
+          case 'm4-reveal-park':
+            SoundFX.playPop();
+            state.m4.parkAnswer = 'pink';
+            state.m4.solved = true;
+            state.m4.feedback = '✓ เฉลย: Pink Park มีความแตกต่างมากกว่า (8 คัน มากกว่า 3 คัน) กดปุ่ม “ถัดไป” ได้เลยค่ะ';
+            state.m4.feedbackType = 'success';
+            renderMission4();
+            updateNavBar();
+            break;
+
+          // Mission 5
+          case 'm5-exp':
+            SoundFX.playClick();
+            cancelAutoAdvance();
+            state.m5.activeExpId = target.getAttribute('data-id');
+            state.m5.prediction = null;
+            state.m5.tested = false;
+            renderMission5();
+            updateNavBar();
+            break;
+
+          case 'm5-pred':
+            SoundFX.playClick();
+            cancelAutoAdvance();
+            state.m5.prediction = target.getAttribute('data-val');
+            state.m5.tested = false;
+            renderMission5();
+            updateNavBar();
+            break;
+
+          case 'm5-run': {
+            if (!state.m5.prediction) return;
+            const exp = M5_EXPERIMENTS.find(item => item.id === state.m5.activeExpId) || M5_EXPERIMENTS[0];
+            state.m5.tested = true;
+            state.m5.completedExps.add(exp.id);
+            if (state.m5.prediction === exp.expected) {
+              SoundFX.playCorrect();
+              scheduleAutoAdvance();
+            } else {
+              SoundFX.playWrong();
+            }
+            renderMission5();
+            updateNavBar();
+            break;
+          }
+
+          // Mission 6
+          case 'm6-answer': {
+            const v = Number(target.getAttribute('data-val'));
+            state.m6.selected = v;
+            if (v === 0) {
+              state.m6.solved = true;
+              state.m6.feedback = '✓ ถูกต้องค่ะ! ค่าสูงสุดและค่าต่ำสุดอยู่ตำแหน่งเดียวกัน (15 คัน) ไม่มีระยะห่างระหว่างกัน จึงมีความแตกต่างเท่ากับ 0 คัน';
+              state.m6.feedbackType = 'success';
+              SoundFX.playCorrect();
+              scheduleAutoAdvance();
+            } else {
+              state.m6.wrongCount += 1;
+              state.m6.feedback = '✕ ยังไม่ใช่ค่ะ ลองสังเกตแถบทั้ง 4 วันดูนะคะ ทุกวันยาวเท่ากันหมด แสดงว่าต่างกันเท่าใดเอ่ย?';
+              state.m6.feedbackType = 'error';
+              SoundFX.playWrong();
+            }
+            renderMission6();
+            updateNavBar();
+            break;
+          }
+
+          case 'm6-reveal':
+            SoundFX.playPop();
+            state.m6.selected = 0;
+            state.m6.solved = true;
+            state.m6.feedback = '✓ เฉลย: 0 คัน เพราะข้อมูลทุกค่าเท่ากัน (15 คัน) จึงไม่มีระยะห่างระหว่างค่าสูงสุดและค่าต่ำสุด';
+            state.m6.feedbackType = 'success';
+            renderMission6();
+            updateNavBar();
+            break;
+
+          // Mission 7
+          case 'm7-answer': {
+            const i = state.m7.subIndex;
+            const item = M7_QUESTIONS[i];
+            const cid = target.getAttribute('data-id');
+            const picked = item.choices.find(c => c.id === cid);
+            state.m7.selected[i] = cid;
+            if (picked && picked.correct) {
+              state.m7.solved[i] = true;
+              state.m7.feedback = item.explain;
+              state.m7.feedbackType = 'success';
+              SoundFX.playCorrect();
+              scheduleAutoAdvance();
+            } else {
+              state.m7.wrongCount[i] += 1;
+              state.m7.feedback = `✕ ยังไม่ใช่ค่ะ คำใบ้: ${item.hint}`;
+              state.m7.feedbackType = 'error';
+              SoundFX.playWrong();
+            }
+            renderMission7();
+            updateNavBar();
+            break;
+          }
+
+          case 'm7-reveal': {
+            const i = state.m7.subIndex;
+            SoundFX.playPop();
+            state.m7.solved[i] = true;
+            state.m7.feedback = M7_QUESTIONS[i].explain;
+            state.m7.feedbackType = 'success';
+            renderMission7();
+            updateNavBar();
+            break;
+          }
+
+          // Summary Finish
+          case 'finish-activity': {
+            SoundFX.playComplete();
+            state.summaryCompleted = true;
+            const fb = document.getElementById('finishBanner');
+            if (fb) fb.classList.add('show');
+            try {
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'SATI_ACTIVITY_COMPLETE', activity: 'range-lab' }, '*');
+              }
+            } catch (err) {}
+            break;
+          }
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (fsText) {
+          fsText.textContent = document.fullscreenElement ? '✕' : '⛶';
+        }
+      });
+
+      // Initialize immediately when DOM is ready
+      function initApp() {
+        renderScreen();
+        updateNavBar();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
